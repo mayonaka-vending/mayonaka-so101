@@ -1,6 +1,6 @@
 # Evaluating a stock arm policy
 
-This is a manipulation protocol. The [offline scorer](evaluation.py) validates records. Run the [58 simulated cases](../README.md) separately. No hardware interface is included. Use synthetic studies for testing and keep evidence private.
+This is a manipulation protocol. The [offline scorer](evaluation.py) validates records. Run the [58 simulated cases](../README.md) separately. No hardware interface is included. Use synthetic studies to test the scoring rules.
 
 ## What counts as success
 
@@ -14,19 +14,19 @@ The first protocol, `stock-pick-place-v1`, tests one specified washer on an unma
 | Stage | Prespecified sample | Decision |
 |---|---|---|
 | Development | Saved data, then a matched table and mat pair | Run one local simulation at a time. Stop on missing models or observations. Keep failures and use different seeds for evaluation. |
-| Frozen simulation | 100 held-out cases per surface | At least 95 successes on **each** surface before escalation. This is our local target. |
-| Frozen physical evaluation | At least 10 consecutive independent trials per surface, declared before testing | At least 90% on **each** surface. At the default size that is 9/10 on the table and 9/10 on the mat. The challenge minimum is 10 total. Our extra trials support two separate claims. |
+| Frozen simulation | 100 held-out cases per surface | At least 95 successes on **each** surface before escalation. |
+| Frozen physical evaluation | At least 10 consecutive independent trials per surface, declared before testing | At least 90% on **each** surface. At the default size that is 9/10 on the table and 9/10 on the mat. Report the two surfaces separately. |
 | Review | All scheduled rows, artifacts and iteration history | Resolve any guard or evidence issue and independently reproduce the results before making a public claim. |
 
 Never replace a failure, select a favorable window or continue an unsafe session to reach the sample size. Preserve partial runs as incomplete. Record missing evidence with `null`. A new policy, criterion, calibration or runtime configuration requires a new freeze. Retain the earlier study. Report the observed fraction, without implying a guaranteed future success rate.
 
-## Document the learning process
+## Document policy revisions
 
 Use one journal per policy lineage. In the study's `history.json`, append one object from `change-template.json` for each policy modification, including tested changes later rejected or reverted. Retain this journal across freezes. Include parameter edits and logic inside an environment, SDK or wrapper. Log calibration and hardware adapter changes separately in the setup record. If such a change alters decisions, include it in the policy journal too.
 
 - Record the exact model identifier and public access reference, feedback source (`sim` or `real`), observed failure, hypothesis, code change, rationale, full before/after Git commits and comparable results. For a human change use `human` and `n/a` in the model and URL fields.
-- Give the `paired_evidence` file the prompt, agent response, case IDs, identical comparison settings, timestamps, elapsed development time, source diff, before/after metrics with denominators, regressions, and any negative control. Record the disposition as `retained`, `rejected` or `reverted`. Keep the referenced raw artifacts with it. A shorter port or a single final algorithm is insufficient.
-- Use a public model for every LLM contribution to a challenge entry. A provider nickname or a URL alone cannot establish public availability. Have a reviewer check the releases, code diffs and causal account. Never invent old prompts or assign an undocumented edit to a model.
+- Give the `paired_evidence` file the prompt and response if applicable, case IDs, identical comparison settings, timestamps, elapsed development time, source diff, before/after metrics with denominators, regressions, and any negative control. Record the disposition as `retained`, `rejected` or `reverted`. Keep the referenced raw artifacts with it.
+- For model-assisted changes, cite the exact public model release and link its inputs and outputs to the corresponding diff and test results.
 
 For the transfer report, preserve the original sim-only candidate's first preregistered physical block **before** any physical-feedback policy change. Record all prior calibration and real-world knowledge. Report zero-shot successes and denominator per surface, the number of subsequent policy revisions prompted by real feedback, time spent, failure modes, mitigations and change in percentage points for each revision. Count even reverted policy changes once each. If earlier history is incomplete, keep the total and original zero-shot rate unknown. The current stock lineage has prior hardware feedback. Renaming it does not create a first transfer.
 

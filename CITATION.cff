@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite this software if you use the controller, simulator, or evaluation results."
+title: "SO-101 motion and fault simulations"
+type: software
+authors:
+  - name: "Mayonaka Vending Studio"
+repository-code: "https://github.com/mayonaka-vending/SO-101"
+url: "https://github.com/mayonaka-vending/SO-101"
+license: Apache-2.0

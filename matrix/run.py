@@ -25,6 +25,7 @@ ENV = dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", LC_ALL="C"
 TOTALS = ("ticks", "checks", "writes", "reads", "physics_steps", "sidecar_rows")
 HEADER = (b"poll,csv_line,t,part,row_check,rx_ns,motor_id,attempt,accepted,packet_check,"
           b"status,alarm,on,pos,load,volts,temp,mA,raw_hex")
+INSTALL = "On Ubuntu/Debian: sudo apt install build-essential cmake zlib1g-dev"
 
 
 def require(ok, message):
@@ -60,11 +61,22 @@ def load_plan():
     return rows, {key: variants[model] for key, model in cases.items()}
 
 
+def preflight():
+    missing = [tool for tool in ("cmake", "cc", "c++") if not shutil.which(tool)]
+    if missing:
+        raise ValueError(f"Missing build tools: {', '.join(missing)}. {INSTALL}")
+    if platform.system() != "Linux" or platform.machine() != "x86_64":
+        raise ValueError("The locked native dependencies require Linux x86-64")
+    # Ask the compiler so custom include paths work. Preprocessing writes no object.
+    probe = subprocess.run(["cc", "-E", "-x", "c", "-"], input=b"#include <zlib.h>\n",
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if probe.returncode:
+        raise ValueError(f"Cannot preprocess zlib.h. Check cc and the zlib headers. {INSTALL}")
+
+
 def build(cache, out):
     # The reference used OpenBLAS's Haswell kernels on a Ryzen CPU. Pin the
     # dispatch selection on compatible hosts to reduce numerical drift.
-    if platform.machine() != "x86_64":
-        raise ValueError("The locked native dependencies require Linux x86-64")
     flags = next((line.split() for line in Path("/proc/cpuinfo").read_text().splitlines()
                   if line.startswith("flags")), [])
     if {"avx2", "fma"} <= set(flags):
@@ -129,13 +141,21 @@ def compare(row, actual):
             if str(actual[key]) != row[key]]
 
 
+def output_conflict(path):
+    return ValueError(f"Output directory {path} already exists; choose a new --out")
+
+
 def run(cache, out, selected):
     rows, definitions = load_plan()
     if selected:
         rows = [r for r in rows if r["case"] == selected]
         require(len(rows) == 1, "Unknown case")
     fetch.verify(cache)
-    out.mkdir(parents=True, exist_ok=False, mode=0o700)
+    try:
+        out.mkdir(parents=True, exist_ok=False, mode=0o700)
+    except FileExistsError as exc:
+        raise output_conflict(out) from exc
+    out = out.absolute()
     print(f"Building from source. Logs and results in {out}", flush=True)
     bins = build(cache, out)
     passed = 0
@@ -175,12 +195,15 @@ def main():
         for row in load_plan()[0]:
             print(row["case"])
         return 0
+    preflight()
+    if args.out is not None and (args.out.exists() or args.out.is_symlink()):
+        raise output_conflict(args.out)
     local = ROOT / "build-matrix"
     local.mkdir(exist_ok=True)
     with (local / ".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         out = args.out or Path(tempfile.mkdtemp(dir=local, prefix="run-")) / "results"
-        return run(args.cache.resolve(), out.absolute(), args.case)
+        return run(args.cache.resolve(), out, args.case)
 
 
 if __name__ == "__main__":

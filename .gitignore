@@ -1,5 +1,7 @@
 # Local builds, generated research records and credentials
 /build*/
+/ci-one/
+/ci-full/
 /evidence/
 /logs/
 /archive/
@@ -25,6 +27,13 @@ __pycache__/
 *.jpeg
 *.png
 *.wav
+*.gif
+!docs/media/**/*.gif
+!docs/media/**/*.png
+!docs/media/**/*.jpg
+!docs/media/**/*.jpeg
+!docs/media/**/*.mp4
+!docs/media/**/*.mov
 *.mjb
 *.stl
 *.urdf

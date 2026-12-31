@@ -3,6 +3,7 @@ import gzip
 import hashlib
 import json
 from pathlib import Path
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -18,6 +19,48 @@ class MatrixTests(unittest.TestCase):
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name)
+
+    def test_missing_tools_leave_no_output(self):
+        out = self.folder / "custom"
+        for tool in ("cmake", "cc", "c++"):
+            for args in ([], ["--out", str(out)]):
+                with self.subTest(tool=tool, args=args), patch.object(run, "ROOT", self.folder), \
+                        patch.object(sys, "argv", ["run.py", *args]), \
+                        patch.object(run.shutil, "which", side_effect=lambda t: None if t == tool else t):
+                    with self.assertRaises(ValueError) as exc:
+                        run.main()
+                    self.assertEqual(str(exc.exception), f"Missing build tools: {tool}. {run.INSTALL}")
+                    self.assertFalse(list(self.folder.iterdir()))
+
+    def test_missing_zlib_leaves_no_output(self):
+        with patch.object(run, "ROOT", self.folder), patch.object(sys, "argv", ["run.py"]), \
+                patch.object(run.shutil, "which", return_value="found"), \
+                patch.object(run.platform, "system", return_value="Linux"), \
+                patch.object(run.platform, "machine", return_value="x86_64"), \
+                patch.object(run.subprocess, "run") as probe:
+            probe.return_value.returncode = 1
+            with self.assertRaisesRegex(ValueError, "zlib.h.*zlib1g-dev"):
+                run.main()
+        self.assertFalse(list(self.folder.iterdir()))
+
+    def test_output_conflict_before_fetch_and_on_creation(self):
+        out = self.folder / "existing"
+        out.mkdir()
+        marker = out / "keep"
+        marker.write_text("untouched")
+        message = f"Output directory {out} already exists; choose a new --out"
+        with patch.object(run, "preflight"), patch.object(run, "ROOT", self.folder), \
+                patch.object(sys, "argv", ["run.py", "--out", str(out)]), \
+                patch.object(fetch, "verify") as check:
+            with self.assertRaises(ValueError) as early:
+                run.main()
+            self.assertEqual(str(early.exception), message)
+            check.assert_not_called()
+            with self.assertRaises(ValueError) as late:
+                run.run(self.folder, out, None)
+            self.assertEqual(str(late.exception), message)
+        self.assertEqual(marker.read_text(), "untouched")
+        self.assertEqual(list(out.iterdir()), [marker])
 
     def test_inventory(self):
         rows, definitions = run.load_plan()

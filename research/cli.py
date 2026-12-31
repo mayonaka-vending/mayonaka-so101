@@ -31,10 +31,10 @@ def parser():
     add.add_argument("--paused", action="store_true")
     for name in ("pause", "resume"):
         cmd.add_parser(name, help=f"{name.title()} a queued task").add_argument("id")
-    claim = cmd.add_parser("claim", help="Reserve a manual task and prepare a private work directory")
+    claim = cmd.add_parser("claim", help="Reserve a manual task and prepare an isolated work directory")
     claim.add_argument("id", help="Task ID or next for the first ready task owned by this worker")
     claim.add_argument("owner", choices=OWNERS)
-    claim.add_argument("session", help="Distinct chat or operator label")
+    claim.add_argument("session", help="Unique session label")
     bench = cmd.add_parser("bench", help="Run or reuse one stock benchmark")
     bench.add_argument("benchmark", choices=("saved",))
     evaluation_cmd = cmd.add_parser("eval", help="Preregister and score stock manipulation evidence offline")
@@ -93,7 +93,7 @@ def benchmark(reg, mode):
     with reg.lock():
         require(reg.identity["arm"] == "stock-5", "No six-axis benchmarks are registered")
         key = "R02"
-        rid, cached = reg.start(key, "codex", "offline-runner", benchmark=True)
+        rid, cached = reg.start(key, "worker-a", "offline-runner", benchmark=True)
         folder = reg.folder(rid)
         if cached:
             print("Reused verified result", folder / "collected/result.json")
