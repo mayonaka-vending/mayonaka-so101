@@ -18,10 +18,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install build prerequisites
+      - name: Install build and sandbox prerequisites
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake zlib1g-dev
+          sudo apt-get install -y build-essential cmake zlib1g-dev bubblewrap
+          bwrap --version
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: build-inputs
@@ -30,15 +31,29 @@ jobs:
         run: |
           python3 -B matrix/fetch.py
           python3 -B matrix/fetch.py --check
-      - name: Matrix verifier tests
-        run: python3 -B -m unittest discover -s matrix -v
+      - name: Matrix verifier and research tests
+        run: |
+          python3 -B - <<'PY'
+          import unittest
+
+          for folder, top in (("matrix", "matrix"), ("research", ".")):
+              suite = unittest.TestLoader().discover(folder, top_level_dir=top)
+              result = unittest.TextTestRunner(verbosity=2).run(suite)
+              if not result.testsRun or not result.wasSuccessful() or result.skipped:
+                  raise SystemExit(f"{folder} tests must run and pass without skips")
+          PY
       - name: Native tests
         run: |
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
           cmake --build build --parallel 2
-          ctest --test-dir build --output-on-failure --no-tests=error
-      - name: Research tests
-        run: python3 -B -m unittest -v research.test_registry research.test_evaluation
+          ctest --test-dir build --output-on-failure --no-tests=error --output-junit "$PWD/build/ctest.xml"
+          python3 -B - <<'PY'
+          import xml.etree.ElementTree as ET
+
+          cases = ET.parse("build/ctest.xml").findall(".//testcase")
+          if not cases or any(case.get("status") != "run" for case in cases):
+              raise SystemExit("Native tests must run without skips or disabled cases")
+          PY
       - name: Motor alarm simulation
         run: python3 -B matrix/run.py --case tele-wave-light-7-40-alarm --out ci-one
 

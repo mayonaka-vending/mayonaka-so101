@@ -10,7 +10,7 @@ python3 -B -m unittest discover -s matrix -v
 python3 -B -m unittest -v research.test_registry research.test_evaluation
 ```
 
-The sandbox test uses Bubblewrap and user namespaces. It skips when Bubblewrap is absent.
+The sandbox test needs Bubblewrap and user namespaces. On Ubuntu or Debian, run `sudo apt install bubblewrap` before testing. Local runs skip the sandbox test if Bubblewrap is missing. CI requires all Python and native tests to pass without skips.
 
 Run a single alarm case first, then all 58 scenarios. Each command builds the simulator and needs a new output directory.
 
