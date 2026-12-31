@@ -21,7 +21,7 @@ jobs:
       - name: Install build and sandbox prerequisites
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake zlib1g-dev bubblewrap
+          sudo apt-get install -y build-essential cmake zlib1g-dev bubblewrap apparmor
           bwrap --version
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -32,7 +32,24 @@ jobs:
           python3 -B matrix/fetch.py
           python3 -B matrix/fetch.py --check
       - name: Matrix verifier and research tests
+        shell: bash
         run: |
+          # Ubuntu 24.04 restricts user namespaces. Grant them only to the
+          # packaged bwrap binary during this step, keeping network isolation.
+          sandbox_profile() {
+            sudo /usr/sbin/apparmor_parser --skip-cache --verbose "$1" <<'PROFILE'
+          abi <abi/4.0>,
+          profile so101-ci-bwrap /usr/bin/bwrap flags=(unconfined) {
+            userns,
+          }
+          PROFILE
+          }
+          restriction=/proc/sys/kernel/apparmor_restrict_unprivileged_userns
+          if [[ -r "$restriction" && $(<"$restriction") == 1 ]]; then
+            sandbox_profile --add
+            trap 'sandbox_profile --remove' EXIT
+          fi
+
           python3 -B - <<'PY'
           import unittest
 
