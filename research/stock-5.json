@@ -1,0 +1,27 @@
+{
+  "arm": "stock-5",
+  "gripper": "Motor 6 operates the simulated gripper separately from the five axes.",
+  "inputs": {
+    "assets/fixtures/archive.csv": "5eded3b26835d2efe8acf81b13d7ee13c846f9151b4f07e4d3907ef9beec4b99",
+    "assets/fixtures/calibrated/expected.csv": "0aec2b85d06dad2f1efb844419f7a26107c7778774c9518a444edccfcb010d77",
+    "assets/fixtures/calibrated/finish.json": "85826c3272f239d5ee1834aea9d4a44e96e95f67ba14f81ab32acfd2d9ee6f91",
+    "assets/fixtures/optional-peg.csv": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "assets/fixtures/sort/expected.csv": "056a8284d81ef0c2def97cd2d1392bde88d4b6be4e700e84bf69b741567f9ec8",
+    "assets/fixtures/sort/finish.json": "571033cdc70f011607771f569ef387b16f36d736b5cfcb61ef00d7c5c1809971",
+    "live_native/core/control/packets.c": "36517f51ce5004bfe64bf6a7fdb457c96b7233e28aafcaa3b9b330441b323ebb",
+    "live_native/core/feedback/so101_feedback.h": "499b8f1dc81e8e6f80f3a4db5fdf6563e9a62eb35b11b5d1202093a8d660725e",
+    "live_native/core/plan/model.inc": "ffddad02365b8982e08c971985a30743d9723612e14ffc7f6201912d5de4cbc8",
+    "live_native/core/plant/servo.c": "8e8db35a635af41cbf713fdf306f61f1a4f65790f1ad6865c96f74f646533a5c",
+    "matrix/inputs.json": "166fcfd6facb38defd461365467421b5c161fdd30d994cd4374be1d70ab71711",
+    "matrix/model/arm.xml": "07c47248d2d8bb933813bbde806d386dd14b937fc3f7bc24d684403cb8278426",
+    "matrix/model/cases.json": "a5c98f6bc77a99acce60bcbf1db48a8f6b349cff423bff27145d16f5c26f8704",
+    "matrix/model/variants.json": "50d121c9f5509b283c6499be809b5227f8d2a4000d6f479e92d28dab4e4991c2",
+    "matrix/profile.c": "bb411c3380ae7cd0413b8fd5545906231500d456b8cdcb6d5f20f529f9530458"
+  },
+  "model": "live_native/core/plant/servo.c",
+  "optional": [
+    "assets/fixtures/optional-peg.csv"
+  ],
+  "positioning_axes": 5,
+  "revision": "stock-matrix-v1"
+}

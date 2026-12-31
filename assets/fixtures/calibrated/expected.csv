@@ -1,0 +1,4 @@
+part_id,assigned_bin,dropped,cycle_time_s
+1,EMPTY,0,28.01
+2,LIGHT,1,44.34
+3,MEDIUM,1,45.31

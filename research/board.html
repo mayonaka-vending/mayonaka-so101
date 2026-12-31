@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>SO-101 · $arm · Research</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f4;color:#182d30;font:15px/1.5 system-ui,sans-serif}
+main,header>div{max-width:1110px;margin:auto;padding:24px 32px}
+header{background:#102f34;color:#fff;border-top:5px solid #54d1a4}
+header>div,nav,.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:15px}
+nav{gap:22px}nav a{color:#cffaea}a{color:#146451;text-underline-offset:3px}
+h1,h2,h3,p{margin:0}h1{font-size:29px;letter-spacing:-.8px}
+h2{font-size:21px;letter-spacing:-.4px}h3{font-size:17px;max-width:88%}
+header small{color:#87e1c1;letter-spacing:.1em}small,td:first-child,footer{font-size:13px;color:#516969}
+small{display:block;margin:4px 0}td:first-child,header small,li b{font-family:monospace}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border:1px solid #d7dfdc;border-radius:12px;padding:20px 0}
+.stats div{padding-left:24px;color:#475f62}.stats div+div{border-left:1px solid #dae5e1}
+.stats b{font-size:29px;color:#103b3a;display:block;font-variant-numeric:tabular-nums}
+.row,h2{margin:26px 0 12px}.row h2{margin:0}
+input{width:min(325px,100%);border:1px solid #b6c8c2;padding:10px 14px;font:inherit;border-radius:8px}
+table{width:100%;border-collapse:collapse}section,article{background:#fff;border:1px solid #dae3df;border-radius:12px;overflow:auto}
+th,td{text-align:left;padding:14px 16px;border-bottom:1px solid #e7ece9;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;color:#546765;letter-spacing:.05em;background:#e9efed}
+tr:last-child td{border:0}article{padding:20px;margin-bottom:16px;overflow-wrap:anywhere;scroll-margin:20px}
+.tag{display:inline-block;border-radius:5px;padding:2px 9px;background:#eef0f3;color:#415764;font-weight:600;font-size:13px}
+.ready,.accepted{color:#106249;background:#d6f6e7}.active{color:#174aa1;background:#e6efff}
+.review{color:#70440d;background:#ffedbf}.failed,.rejected{color:#90232c;background:#ffebec}
+article .tag{float:right}article:target{border-color:#209670}article p,footer{margin-top:12px}
+ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(365px,1fr));padding:0;margin:12px 0;gap:1px 22px}
+li{display:flex;justify-content:space-between;gap:12px;padding:9px;background:#f2f6f4;font-size:13px}
+li b{white-space:nowrap}footer{line-height:2}main>footer{margin:20px 0}
+@media(max-width:720px){main,header>div{padding:16px}.stats{grid-template-columns:1fr 1fr;gap:12px}
+.stats div:nth-child(3){border:0}table,tbody{display:block}thead{display:none}
+tr:not([hidden]){display:grid;grid-template-columns:auto 1fr auto;gap:8px 14px;align-items:center;padding:16px;border-bottom:1px solid #dce6e3}
+tr:last-child{border:0}td{border:none;padding:0}td:nth-child(2){grid-column:1/-1;grid-row:2;overflow-wrap:anywhere}
+td:nth-child(3){font-size:14px;color:#516969}ul{display:block}li{flex-wrap:wrap}
+article{padding:16px}article .tag{float:none;margin-bottom:8px}h3{max-width:none}}
+</style>
+<header><div><div><small>SO-101 / $arm / $revision</small><h1>Research register</h1></div>
+<nav><a href="#queue">Queue</a><a href="#results">Run history</a><a href="metrics.csv" download>Metrics CSV ↓</a></nav></div></header>
+<main><div class="stats"><div><b>$ready</b>Ready</div><div><b>$active</b>Active</div><div><b>$review</b>Awaiting review</div><div><b>$runs</b>Total runs</div></div>
+<div class="row"><h2 id="queue">Work queue</h2>
+<input type="search" aria-label="Filter tasks and results" placeholder="Filter by task, owner, metric or state"></div>
+<section><table><thead><tr><th>ID</th><th>Question and stop rule</th><th>Owner</th><th>State</th></tr></thead>
+<tbody>$tasks</tbody></table><p id="no-tasks" hidden style="padding:14px 16px">No matching tasks.</p></section>
+<h2 id="results">Run history</h2><p id="no-runs" hidden>No matching runs.</p>$history
+<footer>Local snapshot · $arm only · Refresh after collection. Review status applies to research evidence only.</footer>
+</main>
+<script>
+const box = document.querySelector('input');
+box.addEventListener('input', () => {
+  const query = box.value.trim().toLowerCase();
+  document.querySelectorAll('[data-search]').forEach(el => {
+    const names = Array.from(el.querySelectorAll('li[title]'), item => item.title);
+    el.hidden = !(el.textContent + ' ' + names.join(' ')).toLowerCase().includes(query);
+  });
+  document.querySelector('#no-tasks').hidden = !!document.querySelector('tr[data-search]:not([hidden])');
+  document.querySelector('#no-runs').hidden = !query || !!document.querySelector('article:not([hidden])');
+});
+</script>
+</html>

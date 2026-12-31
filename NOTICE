@@ -1,0 +1,12 @@
+SO-101 offline motion and fault simulations
+
+Based in part on Standard Open SO-100 & SO-101 Arms by Rob Knight and
+collaborators, The Robot Studio.
+https://github.com/TheRobotStudio/SO-ARM100/tree/141aea7bcac2744d92998e30268c413202a56f96
+Apache License, Version 2.0
+
+matrix/model/arm.xml adapts the stock SO-101 simulation model. Changes include
+relative asset paths, collision geometry, gripper sockets, desk, contact and
+servo settings. The simulation adds backlash, test objects, a support surface
+where applicable, and alternative dynamics. See THIRD_PARTY.md for sources
+and separate dependency notices.

@@ -1,0 +1,59 @@
+case,task,stop,match_release
+all-small-light-1-50-normal,small,finished normally,True
+all-small-light-7-50-normal,small,finished normally,True
+base-small-strong-197,small,finished normally,True
+base-small-strong-283,small,finished normally,True
+bore-small-light-1-50-normal,small,finished normally,True
+bore-small-light-7-50-normal,small,finished normally,True
+combo-small-light-1-50-normal,small,finished normally,True
+combo-small-light-7-50-normal,small,finished normally,True
+combo-small-strong-197,small,finished normally,True
+combo-small-strong-283,small,finished normally,True
+combo-stop,small,STOPPED: the voltage is low,True
+config-stop,small,STOPPED: the voltage is low,True
+drag-small-light-1-50-normal,small,finished normally,True
+drag-small-light-7-50-normal,small,finished normally,True
+jaw-small-light-1-50-normal,small,finished normally,True
+jaw-small-light-7-50-normal,small,finished normally,True
+jaw-washer-light-1-50-normal,washer,finished normally,True
+jaw-washer-light-7-50-normal,washer,finished normally,True
+mat-small-light-1-50-normal,small,finished normally,True
+mat-small-light-7-50-normal,small,finished normally,True
+n12-light-1,small,finished normally,True
+n12-light-7,small,finished normally,True
+n48-light-1,small,finished normally,True
+n48-light-7,small,finished normally,True
+ringmat-small-light-1-50-normal,small,finished normally,True
+ringmat-small-light-7-50-normal,small,finished normally,True
+small-light-1-50-normal,small,finished normally,True
+small-light-7-50-normal,small,finished normally,True
+tele-pick-light-43-25-normal,pick,finished normally,True
+tele-small-light-1-50-normal,small,finished normally,True
+tele-small-light-7-50-normal,small,finished normally,True
+tele-speed-light-43-25-normal,speed,finished normally,True
+tele-still-light-41-10-normal,still,finished normally,True
+tele-still-light-41-50-ctrl-c,still,stopped by you,True
+tele-still-light-41-50-low-voltage,still,STOPPED: the voltage is low,True
+tele-still-light-41-50-normal,still,finished normally,True
+tele-still-strong-41-50-normal,still,finished normally,True
+tele-washer-light-1-50-normal,washer,finished normally,True
+tele-washer-light-7-50-low-voltage,washer,STOPPED: the voltage is low,True
+tele-washer-light-7-50-normal,washer,finished normally,True
+tele-wave-light-7-40-alarm,wave,STOPPED: the shoulder_lift motor reports an alarm,True
+tele-wave-light-7-40-bad-frame,wave,finished normally,True
+tele-wave-light-7-40-blocked,wave,STOPPED: the shoulder_lift is blocked or overloaded,True
+tele-wave-light-7-40-hot,wave,STOPPED: a motor is too hot,True
+tele-wave-light-7-40-low-voltage,wave,STOPPED: the voltage is low,True
+tele-wave-light-7-40-no-reply,wave,STOPPED: no reply from the shoulder_lift motor,True
+tele-wave-light-7-40-normal,wave,finished normally,True
+tele-wave-light-7-40-overcurrent,wave,STOPPED: the motors draw too much current,True
+tele-wave-light-7-40-pair,wave,finished normally,True
+tele-wave-light-7-40-spike,wave,finished normally,True
+tele-wave-light-7-40-torque-loss,wave,STOPPED: the shoulder_lift motor switched itself off,True
+tele-wave-strong-8-40-ctrl-c,wave,stopped by you,True
+tele-wave-strong-8-40-normal,wave,finished normally,True
+time-small-light-1-50-normal,small,finished normally,True
+time-small-light-7-50-normal,small,finished normally,True
+washer-light-1-50-normal,washer,finished normally,True
+washer-light-7-50-low-voltage,washer,STOPPED: the voltage is low,True
+washer-light-7-50-normal,washer,finished normally,True
