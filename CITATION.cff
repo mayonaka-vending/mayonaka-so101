@@ -4,6 +4,6 @@ title: "SO-101 motion and fault simulations"
 type: software
 authors:
   - name: "Mayonaka Vending Studio"
-repository-code: "https://github.com/mayonaka-vending/SO-101"
-url: "https://github.com/mayonaka-vending/SO-101"
+repository-code: "https://github.com/mayonaka-vending/mayonaka-so101"
+url: "https://github.com/mayonaka-vending/mayonaka-so101"
 license: Apache-2.0

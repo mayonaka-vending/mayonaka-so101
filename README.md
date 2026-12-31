@@ -1,12 +1,14 @@
 # SO-101 motion and fault simulations
 
-[![CI](https://github.com/mayonaka-vending/SO-101/actions/workflows/ci.yml/badge.svg)](https://github.com/mayonaka-vending/SO-101/actions/workflows/ci.yml)
+[![CI](https://github.com/mayonaka-vending/mayonaka-so101/actions/workflows/ci.yml/badge.svg)](https://github.com/mayonaka-vending/mayonaka-so101/actions/workflows/ci.yml)
 
 Run a five-axis SO-101 arm and gripper in MuJoCo with a C/C++ controller, 58 reproducible motion and fault scenarios, and an offline verifier. The simulator handles all motor traffic. No training data, physical robot, camera or GPU is required.
 
 [Mayonaka Vending Studio](https://mayonakavending.com) · [Follow on X](https://x.com/MayonakaVending) · [Contributing](CONTRIBUTING.md) · [Citation](CITATION.cff)
 
-<!-- Demo placeholder: ![SO-101 in MuJoCo](docs/media/demo.gif) -->
+![Physical SO-101 picking up and placing a small washer](docs/media/demo.gif)
+
+Real-arm footage (separate from the simulation scenarios below): picking up and placing a washer 6.5 mm wide and 0.9 mm thick.
 
 ## Quick start
 
