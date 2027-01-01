@@ -1,88 +1,72 @@
-# SO-101 motion and fault simulations
+# SO-101 simulations
 
-[![CI](https://github.com/mayonaka-vending/mayonaka-so101/actions/workflows/ci.yml/badge.svg)](https://github.com/mayonaka-vending/mayonaka-so101/actions/workflows/ci.yml)
+**Simulation only. Nothing here has been tested on a powered arm yet.**
 
-Run a five-axis SO-101 arm and gripper in MuJoCo with a C/C++ controller, 58 reproducible motion and fault scenarios, and an offline verifier. The simulator handles all motor traffic. No training data, physical robot, camera or GPU is required.
+This repo runs a simulated SO-101 robot arm (five joints plus a gripper) in MuJoCo, a physics simulator. A C/C++ controller moves the simulated arm through 58 motion and fault scenarios, such as picking up small parts and handling motor alarms. Each run is checked against saved reference results. You don't need a real robot, a camera or a GPU.
 
-[Mayonaka Vending Studio](https://mayonakavending.com) · [Follow on X](https://x.com/MayonakaVending) · [Contributing](CONTRIBUTING.md) · [Citation](CITATION.cff)
+Made by [Mayonaka Vending Studio](https://mayonakavending.com) · [Follow on X: @MayonakaVending](https://x.com/MayonakaVending)
 
-![Physical SO-101 picking up and placing a small washer](docs/media/demo.gif)
+![Physical SO-101 picking up a small washer](docs/media/demo.gif)
 
-Real-arm footage (separate from the simulation scenarios below): picking up and placing a washer 6.5 mm wide and 0.9 mm thick.
+*Video of my real arm picking up a 6.5 mm washer. The code in this repo is simulation only.*
 
-## Quick start
+## What you need
 
-Use a fresh clone on Linux x86-64 with Git, Python 3.11+, CA certificates and about 1 GiB free per run. From the repository root, install the build tools (C17, C++17, CMake 3.20+ and zlib). On Ubuntu 24.04 or Debian 13, run
+- Linux x86-64 (tested on Ubuntu 24.04 and Debian 13)
+- Git, Python 3.11 or newer, and internet for the first download
+- Build tools: `sudo apt install build-essential cmake zlib1g-dev`
+- About 1 GiB of free disk space per run
+
+## Run it
+
+Copy and paste these one at a time:
 
 ```sh
-sudo apt install build-essential cmake zlib1g-dev
-```
-
-Fetch the [17 pinned inputs](matrix/inputs.json) once (42.8 MB), then verify the cache and run all cases offline. No Python packages are installed.
-
-```sh
+git clone https://github.com/mayonaka-vending/mayonaka-so101.git
+cd mayonaka-so101
 python3 -B matrix/fetch.py
-python3 -B matrix/fetch.py --check
 python3 -B matrix/run.py --out build-results
 cat build-results/summary.json
 ```
 
-Expect `"passed": 58`, `"cases": 58` and `"full_matrix": true`. A pass means the stop reason, deterministic counts and event and result hashes match [expected.csv](matrix/expected.csv), the [feedback hashes](matrix/telemetry.json) match after excluding only host receive time (`rx_ns`), and simulated shutdown is confirmed.
+The first run builds the simulator, so it takes a few minutes.
 
-| Physics steps | Controller ticks | Checks | Motor writes | Reads | Feedback records |
-|---:|---:|---:|---:|---:|---:|
-| 9,417,700 | 232,209 | 229,356 | 384,578 | 1,784,648 | 1,397,123 |
+## What you should see
 
-Use a new `--out` directory each time. Without it, results go to `build-matrix/run-*/results`. For a disconnected machine, copy `build-inputs/` and pass `--cache PATH` to both scripts. Only the initial fetch needs network access.
+The last lines of the run should say:
 
-## Scenarios
+```
+58/58 event, result and feedback comparisons passed
+```
 
-| Family | Cases | What it tests |
-|---|---:|---|
-| `small` | 30 | Small-part pickup under different contact and joint-play settings |
-| `washer` | 8 | Washer contact, grasp attempts and retention |
-| `wave` | 13 | Joint motion, pose holds and motor feedback |
-| `still` | 5 | Position error while holding a pose |
-| `pick` | 1 | Reaching for a block, closing the gripper and checking the hold |
-| `speed` | 1 | Individual and coordinated joint motion at increasing speeds |
-| Faults and stops | 17 of the above | Disturbances and interruptions, including lost replies, low voltage and motor alarms |
+And `summary.json` should include:
 
-The 58 reference runs include 44 normal finishes, 12 protective stops and two simulated user stops. Matching an expected stop or missed grasp counts as a regression pass. These cases do not measure real-world pickup success.
+```
+"passed": 58,
+"cases": 58,
+"full_matrix": true,
+```
 
-List the IDs or run one alarm case for a quick check.
+A pass means each simulated run ended the same way as the saved reference, including the runs that are meant to stop on a fault. It does not measure how well a real arm would do.
+
+If something fails, look at `build-results/build.log` and `build-results/cases.jsonl`. Use a new `--out` folder name each time you run it.
+
+Want a quicker check first? Run one scenario:
 
 ```sh
-python3 -B matrix/run.py --list
 python3 -B matrix/run.py --case tele-wave-light-7-40-alarm --out ci-one
 ```
 
-The [runner](matrix/run.py) builds the [controller](live_native/core/control) and [simulator](live_native/core/sim/world.cpp), compiles [26 model variants](matrix/model/variants.json) as needed and starts one process per case, in sequence. A mismatch returns a nonzero exit code. Inspect `cases.jsonl`, `build.log` and the individual case files in the output directory. CPU, compiler and math library differences can affect trajectories.
+## Safety
 
-## Optional stock model check
+Please don't connect a real SO-101 to this code. It has no hardware support: configuring with `-DSO101_ENABLE_HARDWARE=ON` stops with an error. Nothing here has been tested on a powered arm.
 
-To run the unmodified upstream arm for 100 physics steps, set `RESULTS` to `build-results` or the directory you passed to `--out`. For automatic output, use the exact `build-matrix/run-*/results` path printed by the runner. Set `INPUTS` to your cache directory.
+## Using an AI assistant?
 
-```sh
-RESULTS="$PWD/build-results"
-INPUTS="$PWD/build-inputs"
-cmake -S . -B build-model -DCMAKE_BUILD_TYPE=Release \
-  -DSO101_MODEL_DIR="$INPUTS/robot" -DSO101_MUJOCO_DIR="$RESULTS/numeric/mujoco"
-cmake --build build-model --target stock_model
-ctest --test-dir build-model -R '^stock_model$' --output-on-failure
-```
+Point it at this README and [CONTRIBUTING.md](CONTRIBUTING.md). Ask it to run the commands above and show you `summary.json`.
 
-## Research tooling (optional)
+## More
 
-The [saved scorer](research/benchmarks.py) summarizes earlier sorting trials separately from the matrix. The [evaluation protocol](research/EVALUATION.md) describes how to record and score new studies. Run these commands in a Git checkout.
-
-```sh
-./rd stock-5 bench saved
-./rd stock-5 board
-./rd stock-5 verify
-```
-
-Open `evidence/rd/stock-5/stock-matrix-v1/index.html` for the local board. The saved results show 3/3 correct assignments in the nominal profile and 0/3 in the calibrated profile. None of the six final landings was independently confirmed.
-
-## License and credits
-
-Original code, documentation, simulation fixtures and reference results are licensed under the [Apache License 2.0](LICENSE). The model adapts work by The Robot Studio and collaborators. See [NOTICE](NOTICE) and [third-party sources and terms](THIRD_PARTY.md).
+- [CONTRIBUTING.md](CONTRIBUTING.md): unit tests and how to contribute
+- [THIRD_PARTY.md](THIRD_PARTY.md): where the models and libraries come from
+- License: [Apache 2.0](LICENSE)
